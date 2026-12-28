@@ -5,7 +5,14 @@ export const browserReducer = (state,{type,payload}) => {
             return {
                 ...state,
                 name: payload
-            }
+            };
+
+        case "TIME":
+            return {
+                ...state,
+                time: payload
+            };
+            
         default:
             return state
     }

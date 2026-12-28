@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import {images} from "./db/images.js";
-import {Home} from "./Pages/Home/Home.jsx";
+import {Home , Task} from "./Pages";
 import { useBrowser } from './context/browser-context.jsx';
-import { Task } from './Pages/Task/Task.jsx';
 import { useEffect } from 'react';
 import './App.css'
 
