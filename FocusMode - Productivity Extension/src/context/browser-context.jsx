@@ -3,17 +3,19 @@ import { browserReducer } from "../reducer/browser-reducer";
 
 const initialValue = {
     name: "",
-    time: ""
+    time: "",
+    message: "",
+    task: ""
 }
 
 const BrowserContext = createContext(initialValue);
 
 const BrowserProvider = ({children}) => {
 
-    const [{name,time} , browserDispatch] = useReducer(browserReducer,initialValue);
+    const [{name,time,message,task} , browserDispatch] = useReducer(browserReducer,initialValue);
 
     return (
-        <BrowserContext.Provider value={{name, time , browserDispatch}}>
+        <BrowserContext.Provider value={{name, time , message, task, browserDispatch}}>
             {children}
         </BrowserContext.Provider>
     )

@@ -5,10 +5,11 @@ import { useBrowser } from './context/browser-context.jsx';
 import { useEffect } from 'react';
 import './App.css'
 
+const index = Math.floor(Math.random() * images.length);
+const bgImage = images[index].image;
+
 function App() {
   const [count, setCount] = useState(0)
-  const index = Math.floor(Math.random() * images.length);
-  const bgImage = images[index].image;
   const {name,browserDispatch} = useBrowser();
   useEffect(() => {
     const userName = localStorage.getItem("name");

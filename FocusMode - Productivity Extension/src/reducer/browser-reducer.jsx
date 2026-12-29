@@ -12,7 +12,24 @@ export const browserReducer = (state,{type,payload}) => {
                 ...state,
                 time: payload
             };
-            
+
+        case "MESSAGE":
+            return {
+                ...state,
+                message:
+                    payload >= 0 && payload < 12
+                    ? "Good morning"
+                    : payload >= 12 && payload <= 17
+                    ? "Good afternoon"
+                    : "Good evening"
+            };
+
+        case "TASK":
+            return {
+                ...state,
+                task: payload
+            };
+
         default:
             return state
     }
