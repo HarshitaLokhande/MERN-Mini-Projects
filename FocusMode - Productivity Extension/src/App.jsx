@@ -1,28 +1,29 @@
-import { useState } from 'react'
-import {images} from "./db/images.js";
-import {Home , Task} from "./Pages";
-import { useBrowser } from './context/browser-context.jsx';
-import { useEffect } from 'react';
-import './App.css'
-
-const index = Math.floor(Math.random() * images.length);
-const bgImage = images[index].image;
+import { useState, useEffect } from 'react';
+import './App.css';
+import { Home, Task } from "./Pages";
+import {images} from "./db";
+import { useBrowser } from "./context/browser-context.jsx";
 
 function App() {
-  const [count, setCount] = useState(0)
-  const {name,browserDispatch} = useBrowser();
+  const { name, browserDispatch } = useBrowser();
+
+  const [backgroundImage, setBackgroundImage] = useState("");
   useEffect(() => {
-    const userName = localStorage.getItem("name");
+    const bgImage = images[Math.floor(Math.random() * images.length)].image;
+    setBackgroundImage(bgImage);
+    const name = localStorage.getItem("userName");
     browserDispatch({
-      type: "NAME",
-      payload: userName
-    })
-  } , [])
+      type: "USER_NAME",
+      payload: name
+    });
+  }, [])
+
+  
   return (
-    <div className="app" style={{backgroundImage: `URL("${bgImage}")`}}>
-      {name ?   <Task /> : <Home />}
+    <div className='app' style={{backgroundImage: `url("${backgroundImage}")`}}>
+      {name ? <Task /> : <Home />}
     </div>
-  )
+  );
 }
 
-export default App
+export default App;

@@ -1,7 +1,6 @@
 import { v4 as uuid } from "uuid";
 import { useState, useEffect } from "react";
 import "./Todo.css";
-
 export const Todo = () => {
     const [todo, setTodo] = useState("");
     const [todoList, setTodoList] = useState([]);
@@ -51,7 +50,7 @@ export const Todo = () => {
           onChange={handleChange}
           className="todo-input"
           placeholder="add todo here..."
-          onKeyPress={handleKeyPress}
+          onKeyDown={handleKeyPress}
         />
       </div>
       <div className="todo-list">
@@ -68,7 +67,7 @@ export const Todo = () => {
                     onChange={() => handleTodoChange(_id)}
                   />
                   <label
-                for={_id}
+                htmlFor={_id}
                 className={`${isCompleted ? "strike" : ""} todo-label`}
                 >
                   {myTodo}
@@ -76,7 +75,7 @@ export const Todo = () => {
                   </div>
                 
                 <div>
-                <span class="close-btn material-icons-outlined cursor" onClick={() => handleTodoDeleteClick(_id)}>
+                <span className="close-btn material-icons-outlined cursor" onClick={() => handleTodoDeleteClick(_id)}>
                     close
                 </span>
                 </div>
@@ -88,3 +87,4 @@ export const Todo = () => {
     </div>
     )
 }
+

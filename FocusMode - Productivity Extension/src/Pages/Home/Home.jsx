@@ -1,18 +1,18 @@
 import "./Home.css";
-import { useBrowser } from "../../context/browser-context";
+import { useBrowser } from "../../context/browser-context.jsx";
 
 export const Home = () => {
     const {name,browserDispatch} = useBrowser();
     const handleNameChange = (event) => {
-        if(event.key === "Enter" && event.target.value.length > 0)
-        {
-            browserDispatch({
-                type: "NAME",
-                payload: event.target.value
-            })
-            localStorage.setItem("name",event.target.value);
-        }
+    if (event.key === "Enter" && event.target.value.trim().length > 0) {
+        browserDispatch({
+            type: "USER_NAME",
+            payload: event.target.value.trim()
+        });
+
+        localStorage.setItem("userName", event.target.value.trim());
     }
+};
     const handleFormSubmit = (event) => {
         event.preventDefault();
     }
@@ -22,7 +22,8 @@ export const Home = () => {
             <div className="user-details d-flex direction-column gap">
                 <span className="heading-1">Hello, What's your name ?</span>
                 <form onSubmit={handleFormSubmit}>
-                    <input className="input"  onKeyPress={handleNameChange}/>
+                    <input className="input" onKeyDown={handleNameChange}
+/>
                 </form>
             </div>
         </div>

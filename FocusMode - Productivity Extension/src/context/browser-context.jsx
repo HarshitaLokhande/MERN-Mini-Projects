@@ -1,5 +1,5 @@
 import { createContext, useContext, useReducer } from "react";
-import { browserReducer } from "../reducer/browserReducer";
+import { browserReducer } from "../reducer/browser-reducer.jsx";
 
 const BrowserContext = createContext();
 
