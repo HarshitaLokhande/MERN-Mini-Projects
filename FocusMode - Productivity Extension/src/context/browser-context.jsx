@@ -10,7 +10,7 @@ const BrowserProvider = ({ children }) => {
   ] = useReducer(browserReducer, {
     time: "",
     name: "",
-    task: "",
+    task: null,
     message: "",
     textQuote: "",
     isFlag: false,

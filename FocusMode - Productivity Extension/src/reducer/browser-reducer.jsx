@@ -43,8 +43,9 @@ export const browserReducer = (state, { type, payload }) => {
   
       case "CLEAR":
         return {
-          ...state,
-          task: null
+            ...state,
+            task: null,
+            isTaskAdded: false
         };
   
       case "QUOTE":

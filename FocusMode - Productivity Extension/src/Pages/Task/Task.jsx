@@ -1,12 +1,15 @@
+
 import { useEffect, useState, Fragment } from "react";
 import { useBrowser } from "../../context/browser-context";
 import { quotes } from "../../db";
-import { Weather, Todo } from "../../components";
+import {  Todo } from "../../components";
 import "./Task.css";
 
 export const Task = () => {
   const [isChecked, setIsChecked] = useState(false);
   const [isTodoOpen, setIsTodoOpen] = useState(false);
+  const [taskInput, setTaskInput] = useState("");
+
   const {
     time,
     name,
@@ -16,121 +19,157 @@ export const Task = () => {
     browserDispatch
   } = useBrowser();
 
+  // Generate a random quote
   useEffect(() => {
     const newQuote = quotes[Math.floor(Math.random() * quotes.length)].quote;
+
     browserDispatch({
       type: "QUOTE",
       payload: newQuote
     });
   }, []);
 
+  // Load today's task
   useEffect(() => {
     const currentTask = localStorage.getItem("task");
-    browserDispatch({
-      type: "TASK",
-      payload: currentTask
-    });
-    if (new Date().getDate() !== Number(localStorage.getItem("date"))) {
-      console.log(new Date().getDate(), localStorage.getItem("date"));
+    const savedDate = localStorage.getItem("date");
+    const today = new Date().getDate();
+
+    if (currentTask && Number(savedDate) === today) {
+      browserDispatch({
+        type: "TASK",
+        payload: currentTask
+      });
+      setTaskInput(currentTask);
+    } else {
       localStorage.removeItem("task");
       localStorage.removeItem("date");
       localStorage.removeItem("checked");
+
+      browserDispatch({
+        type: "CLEAR"
+      });
     }
   }, []);
 
-  useEffect(() => {
-    clock();
-  }, [time]);
-
+  // Load checkbox status
   useEffect(() => {
     const checkedStatus = localStorage.getItem("checked");
-    if (checkedStatus === "true") setIsChecked(true);
-    else if (checkedStatus === "false") setIsChecked(false);
+
+    if (checkedStatus === "true") {
+      setIsChecked(true);
+    } else {
+      setIsChecked(false);
+    }
   }, []);
 
-  function clock() {
-    const today = new Date();
+  // Clock
+  useEffect(() => {
+    function clock() {
+      const today = new Date();
+      const hours = today.getHours();
+      const minutes = today.getMinutes();
 
-    const hours = today.getHours();
-    const minutes = today.getMinutes();
+      const hour = String(hours).padStart(2, "0");
+      const minute = String(minutes).padStart(2, "0");
 
-    const hour = hours < 10 ? "0" + hours : hours;
-    const minute = minutes < 10 ? "0" + minutes : minutes;
-
-    const currentTime = hour + ":" + minute;
-    setTimeout(clock, 1000);
-    browserDispatch({
-      type: "TIME",
-      payload: currentTime
-    });
-    browserDispatch({
-      type: "MESSAGE",
-      payload: hours
-    });
-  }
-
-  const handleTaskInputChange = (event) => {
-    if (event.key === "Enter") {
       browserDispatch({
-        type: "TASK",
-        payload: event.target.value
+        type: "TIME",
+        payload: `${hour}:${minute}`
       });
-      localStorage.setItem("task", event.target.value);
-      localStorage.setItem("date", new Date().getDate());
+
+      browserDispatch({
+        type: "MESSAGE",
+        payload: hours
+      });
     }
+
+    clock();
+
+    const interval = setInterval(clock, 1000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  // Handle task input while typing
+  const handleTaskInputChange = (event) => {
+    setTaskInput(event.target.value);
   };
 
+  // Submit task
   const handleAddTaskClick = (event) => {
     event.preventDefault();
+
+    const newTask = taskInput.trim();
+
+    if (!newTask) return;
+
     browserDispatch({
       type: "TASK",
-      payload: event.target.value
+      payload: newTask
     });
+
     browserDispatch({
       type: "ADD_TASK"
     });
-    localStorage.setItem("task", task);
+
+    localStorage.setItem("task", newTask);
+    localStorage.setItem("date", new Date().getDate());
   };
 
+  // Complete task
   const handleCompleteTaskChange = (event) => {
-    if (event.target.checked) {
-      setIsChecked((isChecked) => !isChecked);
-    } else {
-      setIsChecked((isChecked) => !isChecked);
-    }
-    localStorage.setItem("checked", !isChecked);
+    const checked = event.target.checked;
+
+    setIsChecked(checked);
+    localStorage.setItem("checked", checked);
   };
 
+  // Clear task
   const handleClear = () => {
     browserDispatch({
       type: "CLEAR"
     });
+
+    setTaskInput("");
     setIsChecked(false);
+
     localStorage.removeItem("task");
     localStorage.removeItem("checked");
+    localStorage.removeItem("date");
   };
 
+  // Toggle Todo
   const handleTodoClick = () => {
-    setIsTodoOpen(isTodoOpen => !isTodoOpen)
+    setIsTodoOpen((previous) => !previous);
     localStorage.setItem("todoStatus", !isTodoOpen);
-  }
+  };
 
+  // Load Todo visibility
   useEffect(() => {
     const todoStatus = localStorage.getItem("todoStatus");
-    if (todoStatus === "true") setIsTodoOpen(true)
-    else if (todoStatus === "false") setIsTodoOpen(false)
-  }, [])
 
+    if (todoStatus === "true") {
+      setIsTodoOpen(true);
+    } else {
+      setIsTodoOpen(false);
+    }
+  }, []);
 
   return (
     <div className="task-container d-flex direction-column align-center">
-      <Weather />
-      <span className=" time">{time}</span>
+
+
+
+      <span className="time">{time}</span>
+
       <span className="heading-2 message">
         {message}, {name}
       </span>
+
       {name !== null && task === null ? (
         <Fragment>
+
           <span className="heading-3 focus-question">
             What is your main focus for today?
           </span>
@@ -141,16 +180,22 @@ export const Task = () => {
           >
             <input
               required
-              value={task}
+              value={taskInput}
               className="input form-input"
-              onKeyPress={handleTaskInputChange}
+              onChange={handleTaskInputChange}
+              placeholder="Enter your main focus..."
             />
           </form>
+
         </Fragment>
       ) : (
+
         <div className="user-task-container d-flex direction-column align-center gap">
+
           <span className="heading-2">Today's Focus</span>
+
           <div className="d-flex align-center justify-center">
+
             <input
               type="checkbox"
               checked={isChecked}
@@ -158,33 +203,50 @@ export const Task = () => {
               id="input-check"
               onChange={handleCompleteTaskChange}
             />
+
             <label
-              for="input-check"
-              className={isChecked ? "heading-3 label strike-through" : "heading-3 label"}
+              htmlFor="input-check"
+              className={
+                isChecked
+                  ? "heading-3 label strike-through"
+                  : "heading-3 label"
+              }
             >
               {task}
             </label>
+
             <div className="cta d-flex gap">
-              <button className="feat-btn" onClick={handleClear}>
-                <span
-                  className="material-icons-outlined"
-                >
+
+              <button
+                className="feat-btn"
+                onClick={handleClear}
+              >
+                <span className="material-icons-outlined">
                   clear
                 </span>
               </button>
+
             </div>
+
           </div>
         </div>
       )}
+
       <div className="quote-container absolute bottom-0 d-flex align-center justify-center">
         <span className="heading-3 quote">{textQuote}</span>
       </div>
+
       {isTodoOpen && <Todo />}
+
       <div className="todo-box absolute">
-        <button className="button todo-btn cursor" onClick={handleTodoClick}>ToDo</button>
+        <button
+          className="button todo-btn cursor"
+          onClick={handleTodoClick}
+        >
+          ToDo
+        </button>
       </div>
-      
-      
+
     </div>
   );
 };
